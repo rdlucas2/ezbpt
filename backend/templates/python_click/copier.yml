@@ -1,0 +1,64 @@
+# Questions & settings for the CLI template
+project_name:
+  type: str
+  help: "Human-friendly project name"
+  default: "My CLI App"
+
+package_slug:
+  type: str
+  help: "Import/package name (PEP 8, e.g. my_cli_app)"
+  default: "{{ project_name | lower | replace(' ', '_') | replace('-', '_') }}"
+
+module_description:
+  type: str
+  help: "Short description"
+  default: "A Python CLI built with Click and Poetry."
+
+author_name:
+  type: str
+  help: "Author name"
+  default: "Your Name"
+
+author_email:
+  type: str
+  help: "Author email"
+  default: "you@example.com"
+
+license_name:
+  type: str
+  help: "License identifier (e.g. MIT, Apache-2.0)"
+  default: "MIT"
+
+python_version:
+  type: str
+  help: "Base Python version"
+  default: "3.11"
+
+version:
+  type: str
+  help: "Initial project version (PEP 440, e.g. 0.1.0)"
+  default: "0.1.0"
+
+# Logging-related defaults for the CLI
+log_level_default:
+  type: str
+  help: "Default log level for the CLI when --log-level isn't provided"
+  default: "INFO"
+
+log_file_default:
+  type: str
+  help: "Default log file path when --log-to-file is used"
+  default: "{{ package_slug }}.log"
+
+_min_copier_version: "9.0.0"
+
+# Initialize a git repo but don't fail if identity isn't set
+_tasks:
+  - "git init"
+  - "git add ."
+  - "git config user.name {{ author_name or project_name or 'Copier' }}"
+  - "git config user.email {{ author_email or 'copier@local' }}"
+  - "git commit -m 'chore: scaffold from template' || true"
+
+_exclude:
+  - "**/__pycache__"

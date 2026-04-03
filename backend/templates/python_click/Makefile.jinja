@@ -1,0 +1,25 @@
+# Makefile using Poetry for install, test, and build
+
+.DEFAULT_GOAL := help
+
+POETRY ?= poetry
+
+.PHONY: help
+help: ## Show help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS := ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+.PHONY: install
+install: ## Install dependencies via Poetry
+	$(POETRY) install
+
+.PHONY: test
+test: ## Run tests via Poetry/pytest
+	$(POETRY) run pytest
+
+.PHONY: build
+build: ## Build wheel & sdist to dist/
+	$(POETRY) build -n
+
+.PHONY: clean
+clean: ## Clean build artifacts
+	rm -rf dist build .pytest_cache .coverage *.egg-info

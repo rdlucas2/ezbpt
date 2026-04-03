@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      - TEMPLATE_ROOT=/app/templates
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - GITHUB_REDIRECT_URI=${GITHUB_REDIRECT_URI}
+    volumes:
+      # Edit templates locally without rebuilding the image
+      - ./backend/templates:/app/templates:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      # If you want to inject the API URL at build-time via env instead of .env file,
+      # uncomment the args below and add `ARG VITE_API_URL` + `ENV VITE_API_URL=$VITE_API_URL`
+      # to your frontend/Dockerfile's build stage.
+      # args:
+      #   VITE_API_URL: "http://localhost:8000"
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped

@@ -1,0 +1,30 @@
+# {{ project_name }}
+
+{{ module_description }}
+
+## Quickstart
+
+```bash
+# Install Poetry if needed: https://python-poetry.org/docs/#installation
+poetry install
+poetry run {{ package_slug }} --help
+
+## Logging
+- Console logging is enabled by default at {{ log_level_default }}.
+- File logging can be enabled with --log-to-file (default path: {{ log_file_default }}) or custom path via --log-file-path.
+
+### Examples:
+
+```
+poetry run {{ package_slug }} hello --name Tester
+poetry run {{ package_slug }} hello --log-level DEBUG
+poetry run {{ package_slug }} hello --log-to-file --log-file-path my.log
+```
+
+## Build artifacts
+`poetry build   # dist/*.whl and dist/*.tar.gz`
+
+## Docker artifact build
+docker build -t {{ package_slug }}-artifact:latest --target artifact .
+mkdir -p dist
+docker run --rm -v "$(pwd)/dist:/out" {{ package_slug }}-artifact:latest

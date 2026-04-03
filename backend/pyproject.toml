@@ -1,0 +1,17 @@
+# Use one dependency method: either this pyproject or requirements.txt above.
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "copier-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.2",
+  "uvicorn[standard]==0.30.6",
+  "pydantic==2.9.2",
+  "PyYAML==6.0.2",
+  "copier==9.2.0",
+  "python-multipart==0.0.9",
+]

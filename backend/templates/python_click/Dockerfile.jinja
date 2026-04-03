@@ -1,0 +1,80 @@
+# syntax=docker/dockerfile:1
+
+ARG PYTHON_VERSION={{ python_version }}
+
+############################
+# Base with Python + Poetry
+############################
+FROM python:${PYTHON_VERSION}-slim AS base
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install Poetry
+RUN apt-get update && apt-get install -y --no-install-recommends curl git && \
+    curl -sSL https://install.python-poetry.org | python3 - --version 1.8.3 && \
+    ln -s /root/.local/bin/poetry /usr/local/bin/poetry && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+############################
+# Build: install deps & build wheel/sdist
+############################
+FROM base AS build
+COPY pyproject.toml README.md ./
+COPY src ./src
+# Install deps only (no project) to warm cache, then build
+RUN poetry install --no-root --no-interaction --no-ansi
+RUN poetry build -n
+
+############################
+# Runtime: minimal runnable CLI image
+############################
+FROM python:${PYTHON_VERSION}-slim AS runtime
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /app
+# Copy just the built artifacts and install the wheel
+COPY --from=build /app/dist /dist
+# Install the wheel (prefer wheel over sdist)
+RUN python -m pip install --no-cache-dir /dist/*.whl
+# Default entrypoint: the console script exposed by Poetry
+ENTRYPOINT ["{{ package_slug }}"]
+# Default command shows help; override with subcommands/flags at runtime
+CMD ["--help"]
+
+############################
+# Artifact: export dist to /out
+############################
+FROM scratch AS artifact
+COPY --from=build /app/dist /out
+```dockerfile
+# syntax=docker/dockerfile:1
+
+ARG PYTHON_VERSION={{ python_version }}
+
+FROM python:${PYTHON_VERSION}-slim AS base
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install Poetry
+RUN apt-get update && apt-get install -y --no-install-recommends curl git && \
+    curl -sSL https://install.python-poetry.org | python3 - --version 1.8.3 && \
+    ln -s /root/.local/bin/poetry /usr/local/bin/poetry && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Build stage: install deps & build artifacts
+FROM base AS build
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN poetry install --no-root --no-interaction --no-ansi
+RUN poetry build -n
+
+# Artifact stage: export dist to /out
+FROM scratch AS artifact
+COPY --from=build /app/dist /out

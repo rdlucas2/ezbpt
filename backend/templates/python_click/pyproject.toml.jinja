@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "{{ package_slug }}"
+version = "{{ version }}"
+description = "{{ module_description }}"
+authors = ["{{ author_name }} <{{ author_email }}>" ]
+license = "{{ license_name }}"
+readme = "README.md"
+packages = [{ include = "{{ package_slug }}", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">={{ python_version }},<4.0"
+click = ">=8.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=7.0"
+
+[tool.poetry.scripts]
+{{ package_slug }} = "{{ package_slug }}.cli:main"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"

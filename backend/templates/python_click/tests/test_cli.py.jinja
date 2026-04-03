@@ -1,0 +1,12 @@
+import subprocess
+import sys
+
+
+def test_cli_hello():
+    proc = subprocess.run(
+        [sys.executable, "-m", "{{ package_slug }}.cli", "hello", "--name", "Tester"],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0
+    assert "Hello, Tester!" in proc.stdout
