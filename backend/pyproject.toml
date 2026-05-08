@@ -13,5 +13,5 @@ dependencies = [
   "pydantic==2.9.2",
   "PyYAML==6.0.2",
   "copier==9.2.0",
-  "python-multipart==0.0.9",
+  "python-multipart==0.0.27",
 ]
